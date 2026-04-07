@@ -1,0 +1,101 @@
+<!--pages/add-medicine/add-medicine.wxml-->
+<view class="container">
+  <!-- 药品信息 -->
+  <view class="section">
+    <view class="section-title">💊 药品信息</view>
+
+    <view class="form-item">
+      <view class="form-label">药品名称 <text class="required">*</text></view>
+      <input class="form-input" placeholder="如：阿司匹林肠溶片" value="{{name}}" bindinput="onNameInput" placeholder-class="placeholder" />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">每次用量 <text class="required">*</text></view>
+      <input class="form-input" placeholder="如：1片、2粒、5ml" value="{{dosage}}" bindinput="onDosageInput" placeholder-class="placeholder" />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">服用方法 <text class="required">*</text></view>
+      <picker class="form-picker" value="{{timingIndex}}" range="{{timingOptions}}" bindchange="onTimingChange">
+        <view class="picker-text">{{timingOptions[timingIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">备注说明</view>
+      <textarea class="form-textarea" placeholder="如：需整片吞服、饭后服用等" value="{{instructions}}" bindinput="onInstructionsInput" maxlength="200" placeholder-class="placeholder" />
+    </view>
+  </view>
+
+  <!-- 服药时间 -->
+  <view class="section">
+    <view class="section-title">⏰ 服药时间</view>
+
+    <view class="schedule-list">
+      <view wx:for="{{schedule}}" wx:key="index" class="schedule-item">
+        <view class="schedule-row">
+          <view class="schedule-label">服药时间</view>
+          <picker class="time-picker" mode="time" value="{{item.time}}" data-index="{{index}}" bindchange="onTimeChange">
+            <view class="picker-text">{{item.time}}</view>
+          </picker>
+        </view>
+
+        <view class="schedule-row">
+          <view class="schedule-label">重复规则</view>
+          <picker class="days-picker" range="{{daysOptions}}" data-index="{{index}}" bindchange="onDaysChange">
+            <view class="picker-text">{{daysOptions[item.daysIndex]}}</view>
+          </picker>
+        </view>
+
+        <view class="schedule-delete" bindtap="deleteSchedule" data-index="{{index}}" wx:if="{{schedule.length > 1}}">
+          <text>🗑️ 删除此时间</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="add-schedule-btn" bindtap="addSchedule">
+      <text>+ 添加另一个服药时间</text>
+    </view>
+  </view>
+
+  <!-- 用药周期 -->
+  <view class="section">
+    <view class="section-title">📅 用药周期</view>
+
+    <view class="cycle-options">
+      <view class="cycle-option {{isLongTerm ? 'active' : ''}}" bindtap="onLongTermChange" data-value="{{true}}">
+        <view class="cycle-radio {{isLongTerm ? 'checked' : ''}}"></view>
+        <text>长期服用</text>
+      </view>
+
+      <view class="cycle-option {{!isLongTerm ? 'active' : ''}}" bindtap="onLongTermChange" data-value="{{false}}">
+        <view class="cycle-radio {{!isLongTerm ? 'checked' : ''}}"></view>
+        <text>指定日期范围</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!isLongTerm}}" class="date-range">
+      <view class="form-item">
+        <view class="form-label">开始日期 <text class="required">*</text></view>
+        <picker class="date-picker" mode="date" value="{{startDate}}" bindchange="onStartDateChange" start="2020-01-01">
+          <view class="picker-text">{{startDate}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">结束日期 <text class="required">*</text></view>
+        <picker class="date-picker" mode="date" value="{{endDate}}" bindchange="onEndDateChange" start="{{startDate}}">
+          <view class="picker-text">{{endDate || '请选择结束日期'}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 保存按钮 -->
+  <view class="save-btn" bindtap="saveMedicine">
+    <text>💾 保存药品</text>
+  </view>
+</view>

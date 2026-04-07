@@ -1,0 +1,73 @@
+<!--pages/history/history.wxml-->
+<view class="container">
+  <!-- 本周统计 -->
+  <view class="stats-header">
+    <view class="stats-title">📅 最近7天</view>
+  </view>
+
+  <!-- 每日统计列表 -->
+  <view class="daily-list">
+    <view
+      wx:for="{{weeklyStats}}"
+      wx:key="date"
+      class="daily-item {{item.isToday ? 'today' : ''}}"
+      bindtap="viewDayDetail"
+      data-item="{{item}}"
+    >
+      <view class="daily-header">
+        <view class="daily-date">
+          <text class="date-day">{{item.weekDay}}</text>
+          <text class="date-num" wx:if="{{!item.isToday}}">{{item.date.substring(5)}}</text>
+          <text class="today-badge" wx:else>今天</text>
+        </view>
+        <view class="daily-completed">
+          <text class="completed-text">{{item.completed}}%</text>
+        </view>
+      </view>
+
+      <view class="daily-info">
+        <view class="daily-stats">
+          <text class="stat-item">完成 {{item.taken}}/{{item.total}}</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{item.completed}}%; background-color: {{item.completed === 100 ? '#4CAF50' : item.completed >= 60 ? '#e6a23c' : '#f56c6c'}}"></view>
+        </view>
+      </view>
+
+      <view class="view-detail">
+        <text>查看详情 ></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="detail-modal {{showDetail ? 'show' : ''}}" bindtap="closeDetail">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <view class="modal-title">{{selectedDate.weekDay}} {{selectedDate.date.substring(5)}} 详情</view>
+        <view class="modal-close" bindtap="closeDetail">×</view>
+      </view>
+
+      <view class="modal-body">
+        <view wx:if="{{dailyRecords.length === 0}}" class="empty-records">
+          <text>当天没有服药记录</text>
+        </view>
+
+        <view class="record-list" wx:else>
+          <view
+            wx:for="{{dailyRecords}}"
+            wx:key="_id"
+            class="record-item"
+            style="border-left: 4rpx solid {{getStatusColor(item.status)}}"
+          >
+            <view class="record-time">{{item.scheduledTime.substring(11, 16)}}</view>
+            <view class="record-medicine">{{item.medicineName}}</view>
+            <view class="record-status" style="color: {{getStatusColor(item.status)}}">
+              {{getStatusText(item.status)}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

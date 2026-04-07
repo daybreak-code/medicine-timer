@@ -1,0 +1,191 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="header">
+    <view class="header-title">吃药提醒</view>
+    <view class="add-btn" bindtap="addMedicine">+ 添加</view>
+  </view>
+
+  <!-- 日期显示 -->
+  <view class="date-bar">{{currentDate}}</view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{!loading && todayMedicines.length === 0}}" class="empty-state">
+    <text class="empty-icon">💊</text>
+    <text class="empty-text">今天还没有药品需要服用</text>
+    <text class="empty-hint">点击右上角"添加"按钮添加药品</text>
+  </view>
+
+  <!-- 药品列表 -->
+  <view wx:if="{{!loading}}" class="medicine-list">
+    <!-- 上午 -->
+    <view wx:if="{{groupedMedicines.morning.items.length > 0}}" class="time-group">
+      <view class="time-label">{{groupedMedicines.morning.label}} ({{groupedMedicines.morning.items.length}}项待服)</view>
+      <view class="medicine-cards">
+        <view
+          wx:for="{{groupedMedicines.morning.items}}"
+          wx:key="_id"
+          class="medicine-card {{item.status === 'taken' ? 'taken' : ''}}"
+          data-item="{{item}}"
+          bindtap="viewDetail"
+        >
+          <view class="medicine-info">
+            <view class="medicine-name">{{item.name}}</view>
+            <view class="medicine-detail">{{item.dosage}} | {{timingText[item.timing]}} | {{item.time}}</view>
+          </view>
+          <view class="medicine-actions" wx:if="{{item.status !== 'taken'}}">
+            <view class="action-btn taken-btn" catchtap="confirmIntake" data-item="{{item}}">
+              <text class="action-icon">✓</text>
+              <text class="action-text">已服</text>
+            </view>
+            <view class="action-btn later-btn" catchtap="remindLater" data-item="{{item}}">
+              <text class="action-icon">⏰</text>
+              <text class="action-text">稍后</text>
+            </view>
+          </view>
+          <view class="taken-mark" wx:else>
+            <text class="taken-icon">✓</text>
+            <text class="taken-text">已服</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中午 -->
+    <view wx:if="{{groupedMedicines.noon.items.length > 0}}" class="time-group">
+      <view class="time-label">{{groupedMedicines.noon.label}} ({{groupedMedicines.noon.items.length}}项待服)</view>
+      <view class="medicine-cards">
+        <view
+          wx:for="{{groupedMedicines.noon.items}}"
+          wx:key="_id"
+          class="medicine-card {{item.status === 'taken' ? 'taken' : ''}}"
+          data-item="{{item}}"
+          bindtap="viewDetail"
+        >
+          <view class="medicine-info">
+            <view class="medicine-name">{{item.name}}</view>
+            <view class="medicine-detail">{{item.dosage}} | {{timingText[item.timing]}} | {{item.time}}</view>
+          </view>
+          <view class="medicine-actions" wx:if="{{item.status !== 'taken'}}">
+            <view class="action-btn taken-btn" catchtap="confirmIntake" data-item="{{item}}">
+              <text class="action-icon">✓</text>
+              <text class="action-text">已服</text>
+            </view>
+            <view class="action-btn later-btn" catchtap="remindLater" data-item="{{item}}">
+              <text class="action-icon">⏰</text>
+              <text class="action-text">稍后</text>
+            </view>
+          </view>
+          <view class="taken-mark" wx:else>
+            <text class="taken-icon">✓</text>
+            <text class="taken-text">已服</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 下午 -->
+    <view wx:if="{{groupedMedicines.afternoon.items.length > 0}}" class="time-group">
+      <view class="time-label">{{groupedMedicines.afternoon.label}} ({{groupedMedicines.afternoon.items.length}}项待服)</view>
+      <view class="medicine-cards">
+        <view
+          wx:for="{{groupedMedicines.afternoon.items}}"
+          wx:key="_id"
+          class="medicine-card {{item.status === 'taken' ? 'taken' : ''}}"
+          data-item="{{item}}"
+          bindtap="viewDetail"
+        >
+          <view class="medicine-info">
+            <view class="medicine-name">{{item.name}}</view>
+            <view class="medicine-detail">{{item.dosage}} | {{timingText[item.timing]}} | {{item.time}}</view>
+          </view>
+          <view class="medicine-actions" wx:if="{{item.status !== 'taken'}}">
+            <view class="action-btn taken-btn" catchtap="confirmIntake" data-item="{{item}}">
+              <text class="action-icon">✓</text>
+              <text class="action-text">已服</text>
+            </view>
+            <view class="action-btn later-btn" catchtap="remindLater" data-item="{{item}}">
+              <text class="action-icon">⏰</text>
+              <text class="action-text">稍后</text>
+            </view>
+          </view>
+          <view class="taken-mark" wx:else>
+            <text class="taken-icon">✓</text>
+            <text class="taken-text">已服</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 晚上 -->
+    <view wx:if="{{groupedMedicines.evening.items.length > 0}}" class="time-group">
+      <view class="time-label">{{groupedMedicines.evening.label}} ({{groupedMedicines.evening.items.length}}项待服)</view>
+      <view class="medicine-cards">
+        <view
+          wx:for="{{groupedMedicines.evening.items}}"
+          wx:key="_id"
+          class="medicine-card {{item.status === 'taken' ? 'taken' : ''}}"
+          data-item="{{item}}"
+          bindtap="viewDetail"
+        >
+          <view class="medicine-info">
+            <view class="medicine-name">{{item.name}}</view>
+            <view class="medicine-detail">{{item.dosage}} | {{timingText[item.timing]}} | {{item.time}}</view>
+          </view>
+          <view class="medicine-actions" wx:if="{{item.status !== 'taken'}}">
+            <view class="action-btn taken-btn" catchtap="confirmIntake" data-item="{{item}}">
+              <text class="action-icon">✓</text>
+              <text class="action-text">已服</text>
+            </view>
+            <view class="action-btn later-btn" catchtap="remindLater" data-item="{{item}}">
+              <text class="action-icon">⏰</text>
+              <text class="action-text">稍后</text>
+            </view>
+          </view>
+          <view class="taken-mark" wx:else>
+            <text class="taken-icon">✓</text>
+            <text class="taken-text">已服</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 深夜 -->
+    <view wx:if="{{groupedMedicines.night.items.length > 0}}" class="time-group">
+      <view class="time-label">{{groupedMedicines.night.label}} ({{groupedMedicines.night.items.length}}项待服)</view>
+      <view class="medicine-cards">
+        <view
+          wx:for="{{groupedMedicines.night.items}}"
+          wx:key="_id"
+          class="medicine-card {{item.status === 'taken' ? 'taken' : ''}}"
+          data-item="{{item}}"
+          bindtap="viewDetail"
+        >
+          <view class="medicine-info">
+            <view class="medicine-name">{{item.name}}</view>
+            <view class="medicine-detail">{{item.dosage}} | {{timingText[item.timing]}} | {{item.time}}</view>
+          </view>
+          <view class="medicine-actions" wx:if="{{item.status !== 'taken'}}">
+            <view class="action-btn taken-btn" catchtap="confirmIntake" data-item="{{item}}">
+              <text class="action-icon">✓</text>
+              <text class="action-text">已服</text>
+            </view>
+            <view class="action-btn later-btn" catchtap="remindLater" data-item="{{item}}">
+              <text class="action-icon">⏰</text>
+              <text class="action-text">稍后</text>
+            </view>
+          </view>
+          <view class="taken-mark" wx:else>
+            <text class="taken-icon">✓</text>
+            <text class="taken-text">已服</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

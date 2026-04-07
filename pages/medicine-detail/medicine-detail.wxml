@@ -1,0 +1,98 @@
+<!--pages/medicine-detail/medicine-detail.wxml-->
+<view class="container">
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 药品详情 -->
+  <view wx:elif="{{medicine}}" class="detail-container">
+    <!-- 头部信息 -->
+    <view class="header-section">
+      <text class="medicine-name">{{medicine.name}}</text>
+      <view class="status-badge {{medicine.status === 'active' ? 'active' : 'inactive'}}">
+        <text>{{medicine.status === 'active' ? '使用中' : '已停用'}}</text>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="info-section">
+      <view class="section-title">基本信息</view>
+
+      <view class="info-item">
+        <text class="info-label">每次用量</text>
+        <text class="info-value">{{medicine.dosage}}</text>
+      </view>
+
+      <view class="info-item">
+        <text class="info-label">服用方法</text>
+        <text class="info-value">{{timingText[medicine.timing]}}</text>
+      </view>
+
+      <view class="info-item" wx:if="{{medicine.instructions}}">
+        <text class="info-label">备注说明</text>
+        <text class="info-value">{{medicine.instructions}}</text>
+      </view>
+    </view>
+
+    <!-- 服药时间 -->
+    <view class="info-section">
+      <view class="section-title">服药时间</view>
+
+      <view class="schedule-list">
+        <view wx:for="{{medicine.schedule}}" wx:key="index" class="schedule-item">
+          <view class="schedule-time">{{item.time}}</view>
+          <view class="schedule-days">
+            <text wx:if="{{item.daysOfWeek.length === 7}}">每天</text>
+            <text wx:elif="{{item.daysOfWeek.length === 5}}">工作日</text>
+            <text wx:elif="{{item.daysOfWeek.length === 2}}">周末</text>
+            <text wx:else>自定义</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 服药周期 -->
+    <view class="info-section">
+      <view class="section-title">服药周期</view>
+
+      <view class="info-item">
+        <text class="info-label">开始日期</text>
+        <text class="info-value">{{medicine.startDate}}</text>
+      </view>
+
+      <view class="info-item" wx:if="{{medicine.endDate}}">
+        <text class="info-label">结束日期</text>
+        <text class="info-value">{{medicine.endDate}}</text>
+      </view>
+
+      <view class="info-item" wx:else>
+        <text class="info-label">结束日期</text>
+        <text class="info-value">长期服用</text>
+      </view>
+    </view>
+
+    <!-- 提醒设置 -->
+    <view class="info-section">
+      <view class="section-title">提醒设置</view>
+
+      <view class="info-item">
+        <text class="info-label">提醒状态</text>
+        <view class="reminder-status {{medicine.reminderEnabled !== false ? 'enabled' : 'disabled'}}">
+          <text class="status-dot"></text>
+          <text>{{medicine.reminderEnabled !== false ? '已开启' : '已关闭'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="action-btn secondary" bindtap="goBack">
+        返回
+      </button>
+      <button class="action-btn primary" bindtap="editMedicine">
+        编辑药品
+      </button>
+    </view>
+  </view>
+</view>

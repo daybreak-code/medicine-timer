@@ -1,0 +1,9 @@
+{
+  "name": "getTodayMedicines",
+  "version": "1.0.0",
+  "description": "Get today's medicines",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

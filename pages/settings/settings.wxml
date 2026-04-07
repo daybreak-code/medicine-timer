@@ -1,0 +1,74 @@
+<!--pages/settings/settings.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">提醒设置</text>
+    <text class="page-desc">管理药品的服药提醒</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{medicines.length === 0}}" class="empty-container">
+    <text class="empty-icon">💊</text>
+    <text class="empty-text">暂无药品</text>
+    <text class="empty-hint">点击下方按钮添加药品</text>
+  </view>
+
+  <!-- 药品列表 -->
+  <view wx:else class="medicine-list">
+    <view
+      wx:for="{{medicines}}"
+      wx:key="_id"
+      class="medicine-item"
+    >
+      <!-- 药品信息 -->
+      <view class="medicine-info" bindtap="viewReminderDetail" data-medicine="{{item}}">
+        <view class="medicine-name-row">
+          <text class="medicine-name">{{item.name}}</text>
+          <view class="reminder-status {{item.reminderEnabled !== false ? 'enabled' : 'disabled'}}">
+            <text class="status-dot"></text>
+            <text class="status-text">{{item.reminderEnabled !== false ? '已开启' : '已关闭'}}</text>
+          </view>
+        </view>
+
+        <view class="medicine-details">
+          <text class="detail-item">用量：{{item.dosage}}</text>
+          <text class="detail-item">用法：{{item.timingText}}</text>
+        </view>
+
+        <view class="medicine-schedule">
+          <text class="schedule-label">服药时间：</text>
+          <text class="schedule-time">{{item.scheduleText}}</text>
+        </view>
+      </view>
+
+      <!-- 提醒开关 -->
+      <view class="reminder-toggle">
+        <switch
+          checked="{{item.reminderEnabled !== false}}"
+          color="#4CAF50"
+          bindtap="toggleReminder"
+          data-index="{{index}}"
+          data-medicine="{{item}}"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加药品按钮 -->
+  <view class="add-button-container">
+    <button class="add-button" bindtap="addMedicine">
+      <text class="add-icon">+</text>
+      <text>添加药品</text>
+    </button>
+  </view>
+
+  <!-- 关于提醒 -->
+  <view class="about-section">
+    <text class="about-link" bindtap="aboutReminders">关于提醒功能</text>
+  </view>
+</view>

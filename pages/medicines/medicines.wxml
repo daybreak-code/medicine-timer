@@ -1,0 +1,65 @@
+<!--pages/medicines/medicines.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">我的药品</text>
+    <text class="page-desc">管理您的药品信息</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{medicines.length === 0}}" class="empty-container">
+    <text class="empty-icon">💊</text>
+    <text class="empty-text">暂无药品</text>
+    <text class="empty-hint">点击下方按钮添加药品</text>
+  </view>
+
+  <!-- 药品列表 -->
+  <view wx:else class="medicine-list">
+    <view
+      wx:for="{{medicines}}"
+      wx:key="_id"
+      class="medicine-item"
+      bindtap="viewMedicineDetail"
+      data-medicine="{{item}}"
+    >
+      <!-- 药品名称和状态 -->
+      <view class="medicine-name-row">
+        <text class="medicine-name">{{item.name}}</text>
+        <view class="medicine-status">
+          <text class="status-dot"></text>
+          <text class="status-text">使用中</text>
+        </view>
+      </view>
+
+      <!-- 药品详情 -->
+      <view class="medicine-details">
+        <text class="detail-item">用量：{{item.dosage}}</text>
+        <text class="detail-item">用法：{{item.timingText}}</text>
+      </view>
+
+      <view class="medicine-schedule">
+        <text class="schedule-label">服药时间：</text>
+        <text class="schedule-time">{{item.scheduleText}}</text>
+      </view>
+
+      <!-- 点击提示 -->
+      <view class="click-hint">
+        <text class="hint-text">点击查看详情</text>
+        <text class="hint-arrow">></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加药品按钮 -->
+  <view class="add-button-container">
+    <button class="add-button" bindtap="addMedicine">
+      <text class="add-icon">+</text>
+      <text>添加药品</text>
+    </button>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "getMedicines",
+  "version": "1.0.0",
+  "description": "Get user medicines",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
